@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学中文 · Học Từ Vựng Tiếng Trung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
+<style>
+  :root{
+    --paper:#f0ead9;
+    --paper-deep:#e7dfc8;
+    --card:#fffcf3;
+    --ink:#21241f;
+    --ink-soft:#6b6350;
+    --ink-faint:#a99e83;
+    --seal:#b3311f;
+    --seal-dark:#8c2417;
+    --seal-tint:#f4d9d1;
+    --jade:#3f6f5e;
+    --jade-tint:#dce8e1;
+    --line:#d8cfb2;
+    --font-display:'Noto Serif SC', serif;
+    --font-body:'Work Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(33,36,31,.06), 0 8px 24px rgba(33,36,31,.08);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(179,49,31,.05), transparent 40%),
+      radial-gradient(circle at 88% 92%, rgba(63,111,94,.06), transparent 45%),
+      repeating-linear-gradient(0deg, rgba(33,36,31,.015) 0px, rgba(33,36,31,.015) 1px, transparent 1px, transparent 3px),
+      var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;}
+  :focus-visible{outline:2px solid var(--seal); outline-offset:2px;}
+
+  /* ---------- Header ---------- */
+  .app-header{
+    max-width:920px;
+    margin:0 auto;
+    padding:32px 20px 12px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+  }
+  .seal-logo{flex:none; width:56px; height:56px; transform:rotate(-6deg);}
+  .brand-text h1{
+    margin:0;
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:26px;
+    letter-spacing:.5px;
+  }
+  .brand-text p{
+    margin:2px 0 0;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+
+  .tabs{
+    max-width:920px;
+    margin:6px auto 0;
+    padding:0 20px;
+    display:flex;
+    gap:4px;
+    border-bottom:1px solid var(--line);
+  }
+  .tab-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:12px 16px 13px;
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    border-bottom:3px solid transparent;
+    margin-bottom:-1px;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .tab-btn:hover{color:var(--ink);}
+  .tab-btn.active{color:var(--seal); border-bottom-color:var(--seal);}
+
+  main{max-width:920px; margin:0 auto; padding:28px 20px 60px;}
+  .view{display:none;}
+  .view.active{display:block; animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  /* ---------- shared bits ---------- */
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:18px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+  .pill-btn{
+    background:var(--card);
+    border:1px solid var(--line);
+    color:var(--ink);
+    border-radius:999px;
+    padding:8px 16px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
+    box-shadow:var(--shadow);
+  }
+  .pill-btn:hover{transform:translateY(-1px);}
+  .pill-btn:active{transform:translateY(0);}
+  .pill-btn.primary{background:var(--seal); border-color:var(--seal); color:#fff9f2;}
+  .pill-btn.primary:hover{background:var(--seal-dark);}
+  .pill-btn.ghost{background:transparent; box-shadow:none;}
+  .pill-btn.active-chip{background:var(--jade-tint); border-color:var(--jade); color:var(--jade);}
+  .pill-btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+
+  /* ---------- Flashcard ---------- */
+  .fc-stage{display:flex; justify-content:center; padding:6px 0 26px; perspective:1400px;}
+  .flashcard{
+    width:100%;
+    max-width:420px;
+    height:280px;
+    position:relative;
+    cursor:pointer;
+  }
+  .flashcard-inner{
+    position:relative;
+    width:100%; height:100%;
+    transition:transform .5s cubic-bezier(.2,.8,.2,1);
+    transform-style:preserve-3d;
+  }
+  .flashcard.flipped .flashcard-inner{transform:rotateY(180deg);}
+  .flashcard-face{
+    position:absolute; inset:0;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    backface-visibility:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:24px; text-align:center;
+    gap:10px;
+  }
+  .flashcard-face.back{transform:rotateY(180deg);}
+  .fc-hanzi{font-family:var(--font-display); font-weight:700; font-size:76px; line-height:1;}
+  .fc-hint{font-size:12px; color:var(--ink-faint); letter-spacing:.4px;}
+  .fc-pinyin{font-family:var(--font-mono); font-size:20px; color:var(--seal-dark); font-weight:600;}
+  .fc-meaning{font-size:19px; font-weight:600; max-width:300px;}
+  .speak-btn{
+    position:absolute; bottom:14px; right:14px;
+    width:38px; height:38px; border-radius:50%;
+    border:1px solid var(--line); background:#fff;
+    cursor:pointer; font-size:16px; box-shadow:var(--shadow);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .speak-btn:hover{background:var(--jade-tint); border-color:var(--jade);}
+  .fc-stamp{
+    position:absolute; top:14px; right:14px;
+    border:3px solid var(--seal); color:var(--seal);
+    border-radius:8px; padding:3px 8px;
+    font-family:var(--font-display); font-weight:700; font-size:13px;
+    transform:rotate(-10deg);
+    opacity:0; transition:opacity .15s ease;
+    pointer-events:none;
+  }
+  .flashcard.learned .fc-stamp{opacity:.85;}
+
+  .fc-controls{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;}
+
+  /* ---------- Quiz ---------- */
+  .quiz-setup{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:26px; text-align:center;
+  }
+  .quiz-setup h2{margin-top:0; font-family:var(--font-display);}
+  .mode-chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:18px 0 22px;}
+
+  .quiz-progress{display:flex; align-items:center; gap:12px; margin-bottom:16px; font-size:13.5px; color:var(--ink-soft);}
+  .progress-track{flex:1; height:6px; background:var(--paper-deep); border-radius:99px; overflow:hidden;}
+  .progress-fill{height:100%; background:var(--jade); width:0%; transition:width .3s ease;}
+
+  .quiz-card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:30px 24px; text-align:center; position:relative;
+  }
+  .quiz-prompt-label{font-size:12px; letter-spacing:1px; color:var(--ink-faint); text-transform:uppercase; margin-bottom:10px;}
+  .quiz-prompt-hanzi{font-family:var(--font-display); font-weight:700; font-size:58px; margin:6px 0;}
+  .quiz-prompt-text{font-size:24px; font-weight:600; margin:10px 0; max-width:420px; margin-left:auto; margin-right:auto;}
+  .quiz-options{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px;}
+  @media(max-width:520px){.quiz-options{grid-template-columns:1fr;}}
+  .opt-btn{
+    display:flex; align-items:center; gap:10px;
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+    padding:14px 14px; font-size:16px; text-align:left; cursor:pointer;
+    transition:border-color .12s ease, background .12s ease, transform .1s ease;
+  }
+  .opt-btn:hover:not(:disabled){border-color:var(--jade); transform:translateY(-1px);}
+  .opt-num{font-family:var(--font-display); font-weight:700; color:var(--ink-faint); flex:none;}
+  .opt-btn .opt-text.hanzi-opt{font-family:var(--font-display); font-size:24px;}
+  .opt-btn.correct{border-color:var(--jade); background:var(--jade-tint);}
+  .opt-btn.correct .opt-num{color:var(--jade);}
+  .opt-btn.wrong{border-color:var(--seal); background:var(--seal-tint);}
+  .opt-btn.wrong .opt-num{color:var(--seal);}
+  .opt-btn:disabled{cursor:default;}
+  .opt-btn:disabled:not(.correct):not(.wrong){opacity:.55;}
+
+  .quiz-footer{margin-top:22px; display:flex; justify-content:center;}
+  .quiz-stamp{
+    position:absolute; top:16px; right:18px;
+    font-family:var(--font-display); font-weight:700; font-size:14px;
+    border:3px solid; border-radius:8px; padding:3px 9px;
+    transform:rotate(8deg); opacity:0; transition:opacity .15s ease;
+  }
+  .quiz-stamp.show{opacity:.9;}
+  .quiz-stamp.ok{color:var(--jade); border-color:var(--jade);}
+  .quiz-stamp.bad{color:var(--seal); border-color:var(--seal);}
+
+  .result-panel{text-align:center; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:38px 24px;}
+  .result-seal{
+    width:96px; height:96px; margin:0 auto 14px;
+    border:4px solid var(--seal); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--seal); font-family:var(--font-display); font-weight:900; font-size:15px;
+    transform:rotate(-8deg);
+  }
+  .result-score{font-family:var(--font-display); font-size:40px; font-weight:900; margin:4px 0;}
+  .result-msg{color:var(--ink-soft); margin-bottom:20px;}
+
+  /* ---------- Stroke order ---------- */
+  .stroke-chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;}
+  .word-chip{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:8px 12px; cursor:pointer; text-align:left; min-width:86px;
+    transition:border-color .12s ease, transform .1s ease;
+  }
+  .word-chip:hover{transform:translateY(-1px);}
+  .word-chip.active{border-color:var(--seal); background:var(--seal-tint);}
+  .word-chip .wc-hanzi{font-family:var(--font-display); font-size:20px; display:block;}
+  .word-chip .wc-pinyin{font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);}
+
+  .stroke-caption{
+    display:flex; align-items:center; gap:14px; margin-bottom:20px; flex-wrap:wrap;
+  }
+  .stroke-caption .sc-hanzi{font-family:var(--font-display); font-size:30px;}
+  .stroke-caption .sc-pinyin{font-family:var(--font-mono); color:var(--seal-dark); font-weight:600;}
+  .stroke-caption .sc-meaning{color:var(--ink-soft);}
+
+  .stroke-chars{display:flex; flex-wrap:wrap; gap:18px;}
+  .char-card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:16px; text-align:center; width:220px;
+  }
+  .char-target{
+    width:180px; height:180px; margin:0 auto 10px;
+    background:
+      linear-gradient(var(--paper-deep) 1px, transparent 1px),
+      linear-gradient(90deg, var(--paper-deep) 1px, transparent 1px);
+    background-size:90px 90px;
+    border:1px solid var(--line); border-radius:8px;
+  }
+  .char-btn-row{display:flex; gap:6px; justify-content:center; flex-wrap:wrap;}
+  .char-btn-row .pill-btn{padding:6px 11px; font-size:12.5px;}
+
+  footer{max-width:920px; margin:0 auto; padding:0 20px 40px; font-size:12px; color:var(--ink-faint); text-align:center;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <svg class="seal-logo" viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="6" y="6" width="88" height="88" rx="10" fill="none" stroke="#b3311f" stroke-width="6"/>
+    <text x="50" y="63" text-anchor="middle" font-family="'Noto Serif SC',serif" font-weight="900" font-size="46" fill="#b3311f">学</text>
+  </svg>
+  <div class="brand-text">
+    <h1>学中文 · Học Từ Vựng Tiếng Trung</h1>
+    <p>Flashcard · Trắc nghiệm · Phát âm · Nét chữ — 12 từ trong bộ dữ liệu của bạn</p>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-view="flashcard-view">Flashcard</button>
+  <button class="tab-btn" data-view="quiz-view">Trắc nghiệm</button>
+  <button class="tab-btn" data-view="stroke-view">Nét chữ</button>
+</nav>
+
+<main>
+
+  <!-- ================= FLASHCARD ================= -->
+  <section id="flashcard-view" class="view active">
+    <div class="toolbar">
+      <span id="fc-progress">Thẻ 1/12 · Đã thuộc: 0</span>
+      <button class="pill-btn ghost" id="fc-shuffle">🔀 Xáo trộn</button>
+    </div>
+
+    <div class="fc-stage">
+      <div class="flashcard" id="flashcard" tabindex="0" role="button" aria-label="Nhấn để lật thẻ">
+        <div class="flashcard-inner">
+          <div class="flashcard-face front">
+            <div class="fc-stamp">已学</div>
+            <div class="fc-hanzi" id="fc-hanzi">生病</div>
+            <div class="fc-hint">Nhấn vào thẻ để xem pinyin &amp; nghĩa</div>
+            <button class="speak-btn" id="fc-speak-front" title="Nghe phát âm" aria-label="Nghe phát âm">🔊</button>
+          </div>
+          <div class="flashcard-face back">
+            <div class="fc-pinyin" id="fc-pinyin">shēng bìng</div>
+            <div class="fc-meaning" id="fc-meaning">bị ốm, sinh bệnh</div>
+            <button class="speak-btn" id="fc-speak-back" title="Nghe phát âm" aria-label="Nghe phát âm">🔊</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-controls">
+      <button class="pill-btn" id="fc-prev">◀ Trước</button>
+      <button class="pill-btn" id="fc-flip">🔄 Lật thẻ</button>
+      <button class="pill-btn" id="fc-learn">✔ Đã thuộc</button>
+      <button class="pill-btn primary" id="fc-next">Tiếp ▶</button>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="quiz-view" class="view">
+
+    <div id="quiz-setup" class="quiz-setup">
+      <h2>Sẵn sàng kiểm tra chưa?</h2>
+      <p>Chọn kiểu câu hỏi rồi bắt đầu — bộ đề gồm 12 câu, mỗi từ xuất hiện đúng 1 lần.</p>
+      <div class="mode-chips" id="mode-chips">
+        <button class="pill-btn active-chip" data-mode="mixed">Trộn ngẫu nhiên</button>
+        <button class="pill-btn" data-mode="h2m">Hán tự → Nghĩa</button>
+        <button class="pill-btn" data-mode="m2h">Nghĩa → Hán tự</button>
+        <button class="pill-btn" data-mode="p2h">Pinyin → Hán tự</button>
+      </div>
+      <div>
+        <button class="pill-btn primary" id="quiz-start">Bắt đầu trắc nghiệm</button>
+      </div>
+    </div>
+
+    <div id="quiz-play" style="display:none;">
+      <div class="quiz-progress">
+        <span id="quiz-count">Câu 1/12</span>
+        <div class="progress-track"><div class="progress-fill" id="quiz-progress-fill"></div></div>
+        <span id="quiz-score">Điểm: 0</span>
+      </div>
+
+      <div class="quiz-card">
+        <div class="quiz-stamp" id="quiz-stamp">对</div>
+        <div class="quiz-prompt-label" id="quiz-prompt-label">Hán tự</div>
+        <div id="quiz-prompt-hanzi" class="quiz-prompt-hanzi" style="display:none;"></div>
+        <div id="quiz-prompt-text" class="quiz-prompt-text" style="display:none;"></div>
+        <button class="speak-btn" id="quiz-speak" title="Nghe phát âm" aria-label="Nghe phát âm" style="position:static; margin:4px auto 0; display:none;">🔊</button>
+
+        <div class="quiz-options" id="quiz-options"></div>
+
+        <div class="quiz-footer">
+          <button class="pill-btn primary" id="quiz-next" style="display:none;">Câu tiếp theo ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-result" class="result-panel" style="display:none;">
+      <div class="result-seal">合格</div>
+      <div class="result-score" id="result-score">0/12</div>
+      <div class="result-msg" id="result-msg">Cố lên nào!</div>
+      <button class="pill-btn primary" id="quiz-retry">Làm lại</button>
+      <button class="pill-btn ghost" id="quiz-back-setup">Đổi chế độ</button>
+    </div>
+  </section>
+
+  <!-- ================= STROKE ORDER ================= -->
+  <section id="stroke-view" class="view">
+    <div class="stroke-chip-row" id="word-chips"></div>
+
+    <div class="stroke-caption">
+      <span class="sc-hanzi" id="sc-hanzi"></span>
+      <span class="sc-pinyin" id="sc-pinyin"></span>
+      <span class="sc-meaning" id="sc-meaning"></span>
+      <button class="speak-btn" id="sc-speak" title="Nghe phát âm" aria-label="Nghe phát âm" style="position:static;">🔊</button>
+    </div>
+
+    <div class="stroke-chars" id="stroke-chars"></div>
+  </section>
+
+</main>
+
+<footer>Dữ liệu từ vựng do bạn cung cấp · Phát âm bằng Web Speech API (giọng zh-CN của trình duyệt) · Nét chữ bằng thư viện HanziWriter</footer>
+
+<script>
+/* ================= DATA ================= */
+const vocabData = [
+  { hanzi: "生病", pinyin: "shēng bìng", meaning: "bị ốm, sinh bệnh" },
+  { hanzi: "每",   pinyin: "měi",        meaning: "mỗi" },
+  { hanzi: "早上", pinyin: "zǎo shang",  meaning: "buổi sáng" },
+  { hanzi: "跑步", pinyin: "pǎo bù",     meaning: "chạy bộ" },
+  { hanzi: "起床", pinyin: "qǐ chuáng",  meaning: "thức dậy" },
+  { hanzi: "药",   pinyin: "yào",        meaning: "thuốc" },
+  { hanzi: "身体", pinyin: "shēn tǐ",    meaning: "cơ thể, sức khỏe" },
+  { hanzi: "出院", pinyin: "chū yuàn",   meaning: "xuất viện" },
+  { hanzi: "高",   pinyin: "gāo",        meaning: "cao" },
+  { hanzi: "米",   pinyin: "mǐ",         meaning: "mét; gạo" },
+  { hanzi: "知道", pinyin: "zhī dào",    meaning: "biết" },
+  { hanzi: "休息", pinyin: "xiū xi",     meaning: "nghỉ ngơi" }
+];
+
+/* ================= UTILS ================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* ================= AUDIO ================= */
+let zhVoice = null;
+function loadVoices(){
+  const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) || null;
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){
+    alert('Trình duyệt của bạn không hỗ trợ phát âm (Web Speech API).');
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  u.rate = 0.85;
+  if(zhVoice) u.voice = zhVoice;
+  speechSynthesis.speak(u);
+}
+
+/* ================= TABS ================= */
+const tabBtns = document.querySelectorAll('.tab-btn');
+const views = document.querySelectorAll('.view');
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.classList.remove('active'));
+    views.forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.view).classList.add('active');
+    if(btn.dataset.view === 'stroke-view' && !strokeInitialized){
+      initStrokeView();
+    }
+  });
+});
+
+/* ================= FLASHCARD ================= */
+let fcCards = shuffle(vocabData);
+let fcIndex = 0;
+const learnedSet = new Set();
+
+const flashcardEl = document.getElementById('flashcard');
+const fcHanzi = document.getElementById('fc-hanzi');
+const fcPinyin = document.getElementById('fc-pinyin');
+const fcMeaning = document.getElementById('fc-meaning');
+const fcProgress = document.getElementById('fc-progress');
+
+function renderFlashcard(){
+  const card = fcCards[fcIndex];
+  flashcardEl.classList.remove('flipped');
+  fcHanzi.textContent = card.hanzi;
+  fcPinyin.textContent = card.pinyin;
+  fcMeaning.textContent = card.meaning;
+  flashcardEl.classList.toggle('learned', learnedSet.has(card.hanzi));
+  fcProgress.textContent = `Thẻ ${fcIndex + 1}/${fcCards.length} · Đã thuộc: ${learnedSet.size}`;
+  document.getElementById('fc-learn').textContent = learnedSet.has(card.hanzi) ? '✕ Bỏ đánh dấu' : '✔ Đã thuộc';
+}
+
+flashcardEl.addEventListener('click', () => flashcardEl.classList.toggle('flipped'));
+flashcardEl.addEventListener('keydown', (e) => {
+  if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); flashcardEl.classList.toggle('flipped'); }
+});
+document.getElementById('fc-speak-front').addEventListener('click', (e) => { e.stopPropagation(); speak(fcCards[fcIndex].hanzi); });
+document.getElementById('fc-speak-back').addEventListener('click', (e) => { e.stopPropagation(); speak(fcCards[fcIndex].hanzi); });
+
+document.getElementById('fc-prev').addEventListener('click', () => {
+  fcIndex = (fcIndex - 1 + fcCards.length) % fcCards.length;
+  renderFlashcard();
+});
+document.getElementById('fc-next').addEventListener('click', () => {
+  fcIndex = (fcIndex + 1) % fcCards.length;
+  renderFlashcard();
+});
+document.getElementById('fc-flip').addEventListener('click', () => flashcardEl.classList.toggle('flipped'));
+document.getElementById('fc-learn').addEventListener('click', () => {
+  const card = fcCards[fcIndex];
+  if(learnedSet.has(card.hanzi)) learnedSet.delete(card.hanzi);
+  else learnedSet.add(card.hanzi);
+  renderFlashcard();
+});
+document.getElementById('fc-shuffle').addEventListener('click', () => {
+  fcCards = shuffle(vocabData);
+  fcIndex = 0;
+  renderFlashcard();
+});
+
+document.addEventListener('keydown', (e) => {
+  if(!document.getElementById('flashcard-view').classList.contains('active')) return;
+  if(document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  if(e.key === 'ArrowLeft') document.getElementById('fc-prev').click();
+  if(e.key === 'ArrowRight') document.getElementById('fc-next').click();
+});
+
+renderFlashcard();
+
+/* ================= QUIZ ================= */
+let quizMode = 'mixed';
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+document.getElementById('mode-chips').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-mode]');
+  if(!btn) return;
+  document.querySelectorAll('#mode-chips .pill-btn').forEach(b => b.classList.remove('active-chip'));
+  btn.classList.add('active-chip');
+  quizMode = btn.dataset.mode;
+});
+
+function buildQuestions(){
+  const pool = shuffle(vocabData);
+  return pool.map(item => {
+    let mode = quizMode === 'mixed' ? pick(['h2m', 'm2h', 'p2h']) : quizMode;
+    let promptType, promptValue, correctAnswer, field;
+    if(mode === 'h2m'){
+      promptType = 'hanzi'; promptValue = item.hanzi; correctAnswer = item.meaning; field = 'meaning';
+    } else if(mode === 'm2h'){
+      promptType = 'text'; promptValue = item.meaning; correctAnswer = item.hanzi; field = 'hanzi';
+    } else {
+      promptType = 'text'; promptValue = item.pinyin; correctAnswer = item.hanzi; field = 'hanzi';
+    }
+    const distractors = shuffle(vocabData.filter(v => v.hanzi !== item.hanzi)).slice(0, 3).map(v => v[field]);
+    const options = shuffle([correctAnswer, ...distractors]);
+    return { item, mode, promptType, promptValue, correctAnswer, field, options };
+  });
+}
+
+const numerals = ['一', '二', '三', '四'];
+
+function startQuiz(){
+  quizQuestions = buildQuestions();
+  quizIndex = 0;
+  quizScore = 0;
+  document.getElementById('quiz-setup').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-play').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  quizAnswered = false;
+  const q = quizQuestions[quizIndex];
+  document.getElementById('quiz-count').textContent = `Câu ${quizIndex + 1}/${quizQuestions.length}`;
+  document.getElementById('quiz-score').textContent = `Điểm: ${quizScore}`;
+  document.getElementById('quiz-progress-fill').style.width = `${(quizIndex / quizQuestions.length) * 100}%`;
+  document.getElementById('quiz-stamp').className = 'quiz-stamp';
+  document.getElementById('quiz-next').style.display = 'none';
+
+  const hanziEl = document.getElementById('quiz-prompt-hanzi');
+  const textEl = document.getElementById('quiz-prompt-text');
+  const speakBtn = document.getElementById('quiz-speak');
+  const label = document.getElementById('quiz-prompt-label');
+
+  if(q.promptType === 'hanzi'){
+    hanziEl.style.display = 'block';
+    textEl.style.display = 'none';
+    hanziEl.textContent = q.promptValue;
+    speakBtn.style.display = 'inline-flex';
+    speakBtn.onclick = () => speak(q.item.hanzi);
+    label.textContent = 'Hán tự này nghĩa là gì?';
+  } else {
+    hanziEl.style.display = 'none';
+    textEl.style.display = 'block';
+    textEl.textContent = q.promptValue;
+    speakBtn.style.display = 'none';
+    label.textContent = q.field === 'hanzi' && q.promptValue === q.item.pinyin ? 'Pinyin này là chữ nào?' : 'Từ này viết bằng chữ Hán nào?';
+  }
+
+  const optionsWrap = document.getElementById('quiz-options');
+  optionsWrap.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    const isHanziOption = q.field === 'hanzi';
+    btn.innerHTML = `<span class="opt-num">${numerals[i]}</span><span class="opt-text${isHanziOption ? ' hanzi-opt' : ''}">${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(btn, opt, q));
+    optionsWrap.appendChild(btn);
+  });
+}
+
+function selectAnswer(btn, opt, q){
+  if(quizAnswered) return;
+  quizAnswered = true;
+  const allBtns = document.querySelectorAll('#quiz-options .opt-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const stamp = document.getElementById('quiz-stamp');
+  if(opt === q.correctAnswer){
+    quizScore++;
+    btn.classList.add('correct');
+    stamp.textContent = '对';
+    stamp.className = 'quiz-stamp show ok';
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if(b.textContent.includes(q.correctAnswer)) b.classList.add('correct'); });
+    stamp.textContent = '错';
+    stamp.className = 'quiz-stamp show bad';
+  }
+  document.getElementById('quiz-score').textContent = `Điểm: ${quizScore}`;
+  const nextBtn = document.getElementById('quiz-next');
+  nextBtn.textContent = quizIndex === quizQuestions.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo ▶';
+  nextBtn.style.display = 'inline-block';
+}
+
+document.getElementById('quiz-next').addEventListener('click', () => {
+  quizIndex++;
+  if(quizIndex >= quizQuestions.length){
+    showResult();
+  } else {
+    renderQuestion();
+  }
+});
+
+function showResult(){
+  document.getElementById('quiz-play').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'block';
+  document.getElementById('quiz-progress-fill').style.width = '100%';
+  document.getElementById('result-score').textContent = `${quizScore}/${quizQuestions.length}`;
+  let msg;
+  if(quizScore === quizQuestions.length) msg = 'Xuất sắc! Bạn thuộc làu cả 12 từ rồi 👏';
+  else if(quizScore >= quizQuestions.length * 0.7) msg = 'Khá tốt! Ôn lại vài từ nữa là chắc chắn.';
+  else msg = 'Cố lên! Quay lại Flashcard ôn thêm rồi thử lại nhé.';
+  document.getElementById('result-msg').textContent = msg;
+}
+
+document.getElementById('quiz-start').addEventListener('click', startQuiz);
+document.getElementById('quiz-retry').addEventListener('click', startQuiz);
+document.getElementById('quiz-back-setup').addEventListener('click', () => {
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-play').style.display = 'none';
+  document.getElementById('quiz-setup').style.display = 'block';
+});
+
+/* ================= STROKE ORDER ================= */
+let strokeInitialized = false;
+let currentWriters = [];
+let selectedWordIndex = 0;
+
+function initStrokeView(){
+  strokeInitialized = true;
+  const chipRow = document.getElementById('word-chips');
+  vocabData.forEach((item, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'word-chip' + (i === 0 ? ' active' : '');
+    chip.innerHTML = `<span class="wc-hanzi">${item.hanzi}</span><span class="wc-pinyin">${item.pinyin}</span>`;
+    chip.addEventListener('click', () => selectWord(i));
+    chipRow.appendChild(chip);
+  });
+  selectWord(0);
+}
+
+function selectWord(i){
+  selectedWordIndex = i;
+  document.querySelectorAll('.word-chip').forEach((c, idx) => c.classList.toggle('active', idx === i));
+  const item = vocabData[i];
+  document.getElementById('sc-hanzi').textContent = item.hanzi;
+  document.getElementById('sc-pinyin').textContent = item.pinyin;
+  document.getElementById('sc-meaning').textContent = item.meaning;
+  document.getElementById('sc-speak').onclick = () => speak(item.hanzi);
+
+  currentWriters = [];
+  const wrap = document.getElementById('stroke-chars');
+  wrap.innerHTML = '';
+
+  item.hanzi.split('').forEach((ch, idx) => {
+    const card = document.createElement('div');
+    card.className = 'char-card';
+    const targetId = `hw-target-${idx}`;
+    card.innerHTML = `
+      <div class="char-target" id="${targetId}"></div>
+      <div class="char-btn-row">
+        <button class="pill-btn" data-action="animate">▶ Xem nét</button>
+        <button class="pill-btn" data-action="quiz">✍ Tự luyện</button>
+      </div>
+    `;
+    wrap.appendChild(card);
+
+    const writer = HanziWriter.create(targetId, ch, {
+      width: 180,
+      height: 180,
+      padding: 10,
+      strokeAnimationSpeed: 1,
+      delayBetweenStrokes: 250,
+      strokeColor: '#21241f',
+      radicalColor: '#b3311f',
+      outlineColor: '#d8cfb2',
+      showOutline: true,
+      showCharacter: true
+    });
+    currentWriters.push(writer);
+
+    card.querySelector('[data-action="animate"]').addEventListener('click', () => {
+      writer.hideCharacter();
+      writer.animateCharacter({
+        onComplete: () => writer.showCharacter()
+      });
+    });
+    card.querySelector('[data-action="quiz"]').addEventListener('click', () => {
+      writer.quiz();
+    });
+  });
+}
+</script>
+</body>
+</html>
